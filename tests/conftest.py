@@ -578,9 +578,9 @@ def app_context(test_database: dict[str, Any]) -> dict[str, Any]:
     """Importa la app después de apuntar DB_NAME a la base temporal."""
     from tests._cliente_httpx import TestClient
 
-    import app.models  # noqa: F401
-    from app.core.security import hash_password
-    import app.database.conexion as conexion
+    import backend.app.models  # noqa: F401
+    from backend.app.core.security import hash_password
+    import backend.app.database.conexion as conexion
 
     # Si un módulo importó la conexión antes del fixture, se reconstruye el
     # engine para que la API jamás use la base real durante pytest.
@@ -607,16 +607,16 @@ def app_context(test_database: dict[str, Any]) -> dict[str, Any]:
 
     SessionLocal = conexion.SessionLocal
     engine = conexion.engine
-    from app.main import app
-    from app.models.auditoria import Auditoria
-    from app.models.categoria import Categoria
-    from app.models.cliente import Cliente
-    from app.models.compra import Compra, DetalleCompra
-    from app.models.movimiento_inventario import MovimientoInventario
-    from app.models.producto import Producto
-    from app.models.proveedor import Proveedor
-    from app.models.usuario import Usuario
-    from app.models.venta import DetalleVenta, Venta
+    from backend.app.main import app
+    from backend.app.models.auditoria import Auditoria
+    from backend.app.models.categoria import Categoria
+    from backend.app.models.cliente import Cliente
+    from backend.app.models.compra import Compra, DetalleCompra
+    from backend.app.models.movimiento_inventario import MovimientoInventario
+    from backend.app.models.producto import Producto
+    from backend.app.models.proveedor import Proveedor
+    from backend.app.models.usuario import Usuario
+    from backend.app.models.venta import DetalleVenta, Venta
 
     models = {
         "Auditoria": Auditoria,
@@ -660,7 +660,7 @@ def api(app_context: dict[str, Any], reset_state: None) -> Any:
 @pytest.fixture()
 def tokens(api: Any, app_context: dict[str, Any]) -> APITokens:
     """Tokens JWT de negocio; la autenticación real se prueba en su módulo."""
-    from app.core.security import create_access_token
+    from backend.app.core.security import create_access_token
 
     with app_context["Session"]() as db:
         usuarios = {
