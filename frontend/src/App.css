@@ -246,3 +246,125 @@
 .detail-grid dd{margin:0;font-size:11px;color:#345258;line-height:1.45}
 @media(max-width:1100px){.inventory-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.price-result{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.inventory-tabs{flex-direction:column}.inventory-metric{padding:12px}.inventory-metrics{grid-template-columns:1fr}.inventory-toolbar{flex-direction:column;align-items:stretch}.filter-chip{justify-content:space-between}.filter-chip select{max-width:none;flex:1}.price-result{grid-template-columns:1fr 1fr}.detail-grid{grid-template-columns:1fr}}
+
+/* ============================================================
+   Compras y Ventas: productos del documento
+   ============================================================ */
+.items-cell{display:block;max-width:230px}
+.items-cell strong{display:block;font-size:10.5px;color:#2b474e;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.items-cell small{display:block;font-size:9px;color:#96a6a9;margin-top:2px}
+.documento-detalle{width:min(760px,100%)}
+.documento-productos{margin-top:16px;border:1px solid #edf1f1;border-radius:9px;overflow:hidden}
+.documento-productos-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#f8fbfa;border-bottom:1px solid #edf1f1;flex-wrap:wrap}
+.documento-productos-head strong{font-size:10.5px;color:#28474d;font-weight:800;letter-spacing:-.1px}
+.documento-productos-head span{font-size:9px;color:#8ba1a3;font-weight:600}
+.documento-productos .table-wrap{max-height:none;min-height:0}
+.documento-tabla{min-width:0}
+.documento-tabla th{font-size:8.5px;padding:9px 12px}
+.documento-tabla td{padding:9px 12px;font-size:10px;white-space:normal}
+.documento-tabla .movement-glyph{width:24px;height:24px;font-size:11px}
+.documento-tabla .movement-product strong{font-size:10px}
+.documento-tabla .movement-product small{font-size:8.5px}
+.documento-tabla .right{text-align:right}
+.cantidad-chip{display:inline-block;min-width:26px;padding:3px 8px;border-radius:6px;background:#eef4f3;color:#3f6367;font-weight:800;font-size:10px;text-align:center}
+.documento-totales{margin:15px 0 0;padding-top:12px;border-top:1px solid #edf1f1}
+.documento-totales>div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:10.5px}
+.documento-totales dt{color:#8ba1a3;font-weight:600}
+.documento-totales dd{margin:0;color:#3f5d63;font-weight:700}
+.documento-total{margin-top:6px;padding-top:9px!important;border-top:1px dashed #e6eeee}
+.documento-total dt{color:#28474d!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.4px;font-size:9.5px}
+.documento-total dd{font:800 16px Manrope,'DM Sans',sans-serif!important;color:#12796f!important;letter-spacing:-.4px}
+.capitalize{text-transform:capitalize}
+.documento-detalle .movement-explain{margin-top:14px}
+@media(max-width:700px){.documento-detalle .detail-grid{grid-template-columns:1fr}.documento-tabla{min-width:520px}.items-cell{max-width:150px}}
+
+/* ============================================================
+   Auditoría: resumen, filtros, línea de tiempo y detalle
+   ============================================================ */
+.auditoria-page .page-heading{margin-bottom:18px}
+.audit-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.audit-metric{position:relative;overflow:hidden;background:#fff;border:1px solid #e8eeee;border-radius:10px;padding:15px 16px 13px;box-shadow:var(--shadow)}
+.audit-metric:after{content:'';position:absolute;inset:auto 0 0;height:3px;background:#b7c6c9;opacity:.7}
+.audit-metric strong{display:block;margin:9px 0 3px;font:800 24px Manrope,sans-serif;letter-spacing:-.7px;color:#18363e}
+.audit-metric small{font-size:9px;color:#a0adaf}
+.audit-metric-total:after{background:#36bca8}
+.audit-metric-insert:after{background:#3fbf8b}
+.audit-metric-insert .metric-icon{background:#e6f6ee;color:#22956d}
+.audit-metric-delete:after{background:#e2837f}
+.audit-metric-delete .metric-icon{background:#fdeeed;color:#c8605b}
+.audit-metric-login:after{background:#7f9fda}
+.audit-metric-login .metric-icon{background:#edf1fa;color:#6e86c7}
+
+.audit-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.audit-search{flex:1 1 260px;min-width:220px;height:34px;background:#fff}
+.audit-filters select{height:34px;border:1px solid #e2eaea;border-radius:7px;background:#fff;padding:0 26px 0 10px;font-size:10.5px;color:#456067;outline:0;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8ba1a3 50%),linear-gradient(135deg,#8ba1a3 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 10px) 14px;background-size:4px 4px;background-repeat:no-repeat}
+.audit-filters select:focus{border-color:#93c9c2;box-shadow:0 0 0 3px #0c8b8310}
+.audit-range{display:flex;background:#fff;border:1px solid #e2eaea;border-radius:7px;padding:2px}
+.audit-range button{border:0;background:none;padding:5px 9px;border-radius:5px;font-size:10px;font-weight:700;color:#7c9094}
+.audit-range button:hover{background:#f2f7f6;color:#3f6367}
+.audit-range button.active{background:#0c8b83;color:#fff;box-shadow:0 2px 6px #0c8b8326}
+.audit-clear{border:0;background:none;font-size:10px;font-weight:700;color:#c2675f;padding:6px 2px}
+.audit-clear:hover{text-decoration:underline}
+
+.audit-panel{overflow:hidden}
+.audit-list{max-height:calc(100vh - 400px);min-height:280px;overflow:auto}
+.audit-row{display:grid;grid-template-columns:30px 96px minmax(0,1fr) 190px 132px 96px 14px;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid #f1f4f4;background:#fff;text-align:left;padding:11px 16px;transition:background .14s}
+.audit-row:hover{background:#f8fbfa}
+.audit-row:focus-visible{outline:2px solid #93c9c2;outline-offset:-2px}
+.audit-glyph{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:#f1f4f4;color:#7c8f93}
+.audit-glyph.insert{background:#e6f6ee;color:#1f9468}
+.audit-glyph.update{background:#fff4e4;color:#bd8435}
+.audit-glyph.delete{background:#fdeeed;color:#c8605b}
+.audit-glyph.login{background:#edf1fa;color:#6279bd}
+.audit-glyph.logout{background:#f4edfa;color:#9370bb}
+.audit-glyph.neutral{background:#f1f4f4;color:#7c8f93}
+.audit-when strong,.audit-when small,.audit-what strong,.audit-what small,.audit-who strong,.audit-who small,.audit-where small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audit-when strong{font-size:10px;color:#43616a;font-weight:700}
+.audit-when small{font-size:9px;color:#9fb0b3;font-variant-numeric:tabular-nums;margin-top:2px}
+.audit-what strong{font-size:11px;color:#223f47;font-weight:700}
+.audit-what small{font-size:9.5px;color:#8ba0a3;margin-top:3px}
+.audit-who strong{font-size:10px;color:#4a6469;font-weight:700}
+.audit-who small{font-size:9px;color:#a0b0b3;margin-top:2px}
+.audit-tag{display:inline-block;font-size:8.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:#f0f3f3;color:#718187}
+.audit-tag.insert{background:#e6f6ee;color:#1f9468}
+.audit-tag.update{background:#fff4e4;color:#a8762f}
+.audit-tag.delete{background:#fdeeed;color:#bd5b56}
+.audit-tag.login{background:#edf1fa;color:#5c74b9}
+.audit-tag.logout{background:#f4edfa;color:#8b68b3}
+.audit-where small{font-size:8.5px;color:#a0b0b3;margin-top:3px}
+.audit-ip{font-size:9px;color:#8ea0a3;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.audit-more{color:#b3c2c4;font-size:15px;font-weight:700}
+.audit-row:hover .audit-more{color:#2f8f86}
+.audit-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:56px 20px;color:#9daaad;font-size:11px}
+.audit-empty strong{color:#63787d;font-size:12px}
+.audit-empty small{font-size:10px}
+.audit-empty .button{margin-top:6px}
+
+.audit-modal{width:min(780px,100%)}
+.audit-modal h2{line-height:1.25}
+.audit-modal-sub{margin:5px 0 0;font-size:10.5px;color:#8ba0a3}
+.audit-context{margin-bottom:14px}
+.audit-context dd{font-size:10.5px}
+.audit-code{font-family:'Cascadia Mono',Consolas,monospace;font-size:9.5px;background:#f4f8f7;border:1px solid #e6eeee;border-radius:5px;padding:2px 6px;color:#3f6367}
+.audit-muted{color:#9fb0b3;font-size:9px}
+.audit-section{border:1px solid #edf1f1;border-radius:9px;overflow:hidden;margin-top:12px}
+.audit-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#f8fbfa;border-bottom:1px solid #edf1f1}
+.audit-section-head strong{font-size:10.5px;color:#28474d;font-weight:800}
+.audit-section-head span{font-size:9px;color:#8ba1a3;font-weight:600}
+.audit-diff{min-width:0}
+.audit-diff th{font-size:8.5px;padding:8px 12px}
+.audit-diff td{padding:8px 12px;font-size:10px;white-space:normal}
+.audit-diff td small{display:block;font-size:8px;color:#a8b6b8;margin-top:1px;font-family:'Cascadia Mono',Consolas,monospace}
+.audit-diff .audit-old{color:#a86762;background:#fefaf9}
+.audit-diff .audit-new{color:#1f7d62;background:#f8fdfa;font-weight:700}
+.audit-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.audit-columns.one{grid-template-columns:1fr}
+.audit-columns .audit-section{margin-top:12px}
+.audit-data{padding:6px 13px 10px}
+.audit-data>div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px dashed #f0f4f4;font-size:10px}
+.audit-data>div:last-child{border-bottom:0}
+.audit-data span{color:#8ba1a3}
+.audit-data strong{color:#3f5d63;text-align:right;font-weight:700}
+.audit-empty-note{margin:14px 0 0;padding:12px 14px;background:#f8fbfa;border:1px dashed #e2eaea;border-radius:8px;font-size:10px;color:#8ba0a3}
+@media(max-width:1180px){.audit-row{grid-template-columns:30px 88px minmax(0,1fr) 150px 118px 14px}.audit-ip{display:none}}
+@media(max-width:900px){.audit-metrics{grid-template-columns:repeat(2,1fr)}.audit-row{grid-template-columns:30px minmax(0,1fr) 110px 14px;row-gap:5px}.audit-when{grid-column:2}.audit-who,.audit-where{display:none}.audit-columns{grid-template-columns:1fr}}
