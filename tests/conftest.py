@@ -79,6 +79,16 @@ DB_USER = DB_USER or _backend_env.get("DB_USER", "techstore")
 if not DB_PASSWORD:
     DB_PASSWORD = _backend_env.get("DB_PASSWORD", "")
 
+# Copiar solo el ZIP no incluye backend/.env (a propósito: tiene credenciales).
+# Si no hay usuario ni clave configurados, las pruebas que necesitan base se
+# omiten en vez de fallar con "Access denied".
+CREDENCIALES_DB = bool(
+    os.getenv("TECHSTORE_TEST_DB_USER")
+    or os.getenv("TECHSTORE_TEST_DB_PASSWORD")
+    or _backend_env.get("DB_USER")
+    or _backend_env.get("DB_PASSWORD")
+)
+
 
 def _find_sql_client() -> str:
     for candidate in ("mariadb", "mysql"):
@@ -154,6 +164,52 @@ def _db_is_available() -> tuple[bool, str]:
         return True, ""
     except Exception as exc:  # pragma: no cover - depende del entorno local
         return False, str(exc)
+
+
+def _app_can_connect() -> tuple[bool, str]:
+    """Comprueba que la cuenta de la aplicación (DB_USER/DB_PASSWORD) conecta.
+
+    El cliente de línea de comandos puede entrar como administrador por socket
+    y crear la base, pero la API se conecta como ``DB_USER``. Si esa cuenta no
+    existe o la clave no coincide, la suite fallaría en cientos de pruebas con
+    "Access denied"; se detecta antes para explicarlo una sola vez.
+    """
+    try:
+        client = _find_sql_client()
+    except RuntimeError as exc:
+        return False, str(exc)
+    cmd = [client, f"--user={DB_USER}", f"--host={DB_HOST}", f"--port={DB_PORT}"]
+    if DB_PASSWORD:
+        cmd.append(f"--password={DB_PASSWORD}")
+    cmd += ["--connect-timeout=5", "-e", "SELECT 1;"]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=15, check=False)
+    except Exception as exc:  # pragma: no cover - depende del entorno local
+        return False, str(exc)
+    if result.returncode != 0:
+        return False, (result.stderr or result.stdout).strip()[-600:]
+    return True, ""
+
+
+def pytest_collection_modifyitems(config, items):  # noqa: ARG001
+    """Omite las pruebas de integración cuando no hay base configurada.
+
+    Permite que ``pytest`` termine limpio tras descomprimir el ZIP, sin
+    ``backend/.env`` y sin MySQL: se ejecutan las pruebas unitarias y el
+    resto queda marcado como omitido con el motivo a la vista.
+    """
+    if SKIP_DB or CREDENCIALES_DB:
+        return
+    motivo = pytest.mark.skip(
+        reason=(
+            "Sin credenciales de base de datos: copia backend/.env.example a "
+            "backend/.env o define TECHSTORE_TEST_DB_USER/PASSWORD; también "
+            "puedes usar TECHSTORE_TEST_SKIP_DB=1"
+        )
+    )
+    for item in items:
+        if "test_database" in item.fixturenames or "app_context" in item.fixturenames:
+            item.add_marker(motivo)
 
 
 @dataclass
@@ -462,11 +518,24 @@ def test_database() -> dict[str, Any]:
         pytest.skip("TECHSTORE_TEST_SKIP_DB=1: prueba de integración omitida")
     available, error = _db_is_available()
     if not available:
-        pytest.exit(
-            "No se pudo preparar la base temporal de pruebas. "
-            "Inicia MariaDB/MySQL, configura las variables TECHSTORE_TEST_* o usa "
-            f"TECHSTORE_TEST_SKIP_DB=1 para pruebas unitarias.\nDetalle: {error}",
-            returncode=2,
+        pytest.skip(
+            "Pruebas de integración omitidas: no se pudo usar MySQL/MariaDB.\n"
+            "  - Comprueba que el servidor esté iniciado.\n"
+            "  - Añade al PATH los comandos 'mariadb' o 'mysql' "
+            "(en XAMPP: C:\\xampp\\mysql\\bin).\n"
+            "  - Para ejecutar solo las pruebas unitarias: TECHSTORE_TEST_SKIP_DB=1\n"
+            f"  Detalle: {error[-600:]}"
+        )
+    conecta, detalle_conexion = _app_can_connect()
+    if not conecta:
+        pytest.skip(
+            "Pruebas de integración omitidas: la cuenta de la aplicación no "
+            f"puede conectarse a MySQL/MariaDB (usuario '{DB_USER}').\n"
+            "  - Revisa DB_USER y DB_PASSWORD en backend/.env "
+            f"(archivo {'encontrado' if (BACKEND / '.env').exists() else 'NO encontrado; copia backend/.env.example'}).\n"
+            "  - Crea la cuenta en MySQL si aún no existe.\n"
+            "  - Para ejecutar solo las pruebas unitarias: TECHSTORE_TEST_SKIP_DB=1\n"
+            f"  Detalle: {detalle_conexion}"
         )
 
     _run_sql_or_raise(f"DROP DATABASE IF EXISTS {TEST_DB_NAME};")
@@ -507,7 +576,7 @@ def test_database() -> dict[str, Any]:
 @pytest.fixture(scope="session")
 def app_context(test_database: dict[str, Any]) -> dict[str, Any]:
     """Importa la app después de apuntar DB_NAME a la base temporal."""
-    from fastapi.testclient import TestClient
+    from tests._cliente_httpx import TestClient
 
     import app.models  # noqa: F401
     from app.core.security import hash_password

@@ -17,6 +17,12 @@ La carpeta contiene tres tipos de pruebas complementarias:
 python -m pip install -r tests/requirements.txt
 ```
 
+> **Importante:** instala siempre `tests/requirements.txt`, no solo `pytest`.
+> Ese archivo incluye el cliente HTTP del `TestClient` (`httpx` y `httpx2`).
+> Sin él, `pytest` falla al recolectar con
+> `ModuleNotFoundError: No module named 'httpx'` o con
+> `RuntimeError: The starlette.testclient module requires the httpx2 package`.
+
 - Un usuario administrador local para crear/eliminar bases temporales.
   Por defecto se usa `sudo mariadb --socket=/run/mysqld/mysqld.sock`.
 - Las credenciales de aplicación se leen de `DB_*` o de `backend/.env`.
@@ -25,8 +31,13 @@ python -m pip install -r tests/requirements.txt
 ## Ejecutar todo
 
 ```bash
+python -m pip install -r tests/requirements.txt
 pytest
 ```
+
+Compatible con Starlette antiguas (usan `httpx`) y nuevas (prefieren
+`httpx2`): `tests/_cliente_httpx.py` centraliza el import para que la suite
+funcione en ambos casos.
 
 La fixture `test_database` de `conftest.py`:
 
@@ -113,6 +124,34 @@ resumen de texto en `docs/evidencias/cobertura_backend_resumen.txt`.
 - Reglas del instructor: el alta no acepta stock, el precio de venta se
   calcula por porcentaje, las validaciones de SKU/nombre responden en tiempo
   real y un producto repetido se rechaza aunque tenga otro código.
+
+
+### Si la base de datos no está lista
+
+`pytest` nunca se rompe por la base: si no encuentra MySQL/MariaDB, el cliente
+`mysql`/`mariadb` o una cuenta válida, ejecuta las pruebas unitarias y marca las
+de integración como **omitidas**, indicando el motivo exacto. Para que corran las
+451 pruebas necesitas:
+
+1. MySQL o MariaDB iniciado (XAMPP: `C:\xampp\mysql\bin\mysqld.exe`).
+2. Los comandos `mariadb` o `mysql` en el `PATH`
+   (XAMPP: añade `C:\xampp\mysql\bin`).
+3. `backend/.env` con `DB_USER` y `DB_PASSWORD` de una cuenta que exista en tu
+   MySQL. El ejemplo trae `DB_PASSWORD=` vacía: si tu cuenta tiene clave,
+   escríbela.
+
+```sql
+-- crea la cuenta si aún no existe (ajusta la clave)
+CREATE USER 'techstore'@'localhost' IDENTIFIED BY 'tu_clave';
+GRANT ALL PRIVILEGES ON *.* TO 'techstore'@'localhost' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+```
+
+Verifica antes de correr la suite:
+
+```bash
+mariadb --user=techstore --password=tu_clave -h 127.0.0.1 -e "SELECT 1;"
+```
 
 ## Scripts históricos
 

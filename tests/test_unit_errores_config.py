@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+
+from tests._cliente_httpx import TestClient
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.core.config import _leer_origenes_cors
