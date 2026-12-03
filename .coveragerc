@@ -1,0 +1,14 @@
+[run]
+# Scripts operativos ejecutables a mano (no forman parte de la suite).
+omit =
+    backend/app/inicializar_claves.py
+    backend/app/probar_api.py
+    backend/app/probar_conexion.py
+
+[report]
+precision = 0
+show_missing = True
+omit =
+    backend/app/inicializar_claves.py
+    backend/app/probar_api.py
+    backend/app/probar_conexion.py
